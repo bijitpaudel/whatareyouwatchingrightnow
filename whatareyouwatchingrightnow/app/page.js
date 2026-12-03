@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 const img = (p, size = "w342") => `https://image.tmdb.org/t/p/${size}${p}`;
 
-// Rank decides size: 1-3 huge, 4-12 large, 13-30 medium, 31-50 small
-const tierOf = (rank) => (rank < 3 ? "xl" : rank < 12 ? "lg" : rank < 30 ? "md" : "sm");
+// Smooth size by rank: #1 is 240px wide, #50 is 80px, shrinking a little with every rank
+const sizeOf = (rank) => Math.round(240 - 160 * Math.pow(rank / 49, 0.6));
 
 // Anonymous ID saved in this browser so one device = one active check-in
 function getDeviceId() {
@@ -65,7 +65,7 @@ export default function Home() {
 
       <div className="wall">
         {wall.map((w, i) => (
-          <div key={w.key} className={`poster ${tierOf(i)}`} title={`${w.title}: ${w.viewers} watching`}>
+          <div key={w.key} className="poster" style={{ width: sizeOf(i) }} title={`${w.title}: ${w.viewers} watching`}>
             <img src={img(w.poster)} alt={w.title} />
             {w.viewers > 0 && <span className="badge">{w.viewers}</span>}
           </div>
