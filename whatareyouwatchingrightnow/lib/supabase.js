@@ -1,11 +1,16 @@
 // Same functions as memory.js, but data lives in a Supabase table (survives restarts, works on Vercel)
-const U = () => process.env.SUPABASE_URL + "/rest/v1/checkins";
+const U = () => process.env.SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "") + "/rest/v1/checkins";
 // New "sb_secret_..." keys go in the apikey header only. Old JWT keys (eyJ...) also need Authorization.
 const H = () => {
-  const k = process.env.SUPABASE_SERVICE_KEY;
+  const k = process.env.SUPABASE_SERVICE_KEY.trim();
   return { apikey: k, ...(k.startsWith("eyJ") ? { Authorization: `Bearer ${k}` } : {}), "Content-Type": "application/json" };
 };
-const get = (qs) => fetch(`${U()}?${qs}`, { headers: H(), cache: "no-store" }).then((r) => r.json());
+const get = async (qs) => {
+  const res = await fetch(`${U()}?${qs}`, { headers: H(), cache: "no-store" });
+  const data = await res.json();
+  if (!res.ok) throw new Error("Supabase " + res.status + ": " + JSON.stringify(data)); // shows the real reason in the logs
+  return data;
+};
 
 export async function checkIn(deviceId, item, minutes) {
   const now = Date.now();
